@@ -1,0 +1,70 @@
+PY=.venv/bin/python (Python 3.12.3)
+TEST_PY=.venv/bin/python (pytest 9.2.0)
+=== 1/3 自测 pytest ===
+............................................................             [100%]
+60 passed in 0.08s
+=== 2/3 变异自证 ===
+__init__.py sha256 before: 9629dec7654f5eecf5accf81e1c49f5ec7c5a357dee8bfa78b169d7c428d4756
+=== PHASE A: 原样全量 pytest ===
+............................................................             [100%]
+60 passed in 0.07s
+PHASE A exit=0
+=== PHASE B M1: 变异（中文数字「贰」由 2 改 9）跑大写日期测试 ===
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________________ test_chinese_formal_date_parses_to_2026_03_01 _________________
+
+    def test_chinese_formal_date_parses_to_2026_03_01():
+>       assert parse_chinese_date("贰零贰陆年叁月壹日") == "2026-03-01"
+E       AssertionError: assert None == '2026-03-01'
+E        +  where None = parse_chinese_date('贰零贰陆年叁月壹日')
+
+tests/test_ac.py:16: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_ac.py::test_chinese_formal_date_parses_to_2026_03_01 - Asse...
+1 failed in 0.08s
+变异相 exit=1
+变异相确认：目标测试因目标断言变红（test_chinese_formal_date_parses_to_2026_03_01）
+=== PHASE B M2: 变异（电话排除恒假）跑电话反例测试 ===
+F....                                                                    [100%]
+=================================== FAILURES ===================================
+________ test_phone_style_and_pure_date_not_contract_no[138-1234-5678] _________
+
+bad_no = '138-1234-5678'
+
+    @pytest.mark.parametrize("bad_no", ["138-1234-5678", "2026-03-01", "202603011234", "2026/03/01", "13812345678"])
+    def test_phone_style_and_pure_date_not_contract_no(bad_no):
+        result = rule_extract_basic(f"合同编号：{bad_no}\n签订日期：2026年3月1日")
+>       assert result["contract_no"] == []
+E       AssertionError: assert [{'value': '1...nd': 18, ...}] == []
+E         
+E         Left contains one more item: {'value': '138-1234-5678', 'score': 0.9, 'char_start': 5, 'char_end': 18, ...}
+E         Use -v to get more diff
+
+tests/test_ac.py:70: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_ac.py::test_phone_style_and_pure_date_not_contract_no[138-1234-5678]
+1 failed, 4 passed in 0.11s
+变异相 exit=1
+变异相确认：目标测试因目标断言变红（test_phone_style_and_pure_date_not_contract_no）
+=== PHASE C: 原样全量 pytest 再跑一遍 ===
+............................................................             [100%]
+60 passed in 0.10s
+PHASE C exit=0
+__init__.py sha256 after: 9629dec7654f5eecf5accf81e1c49f5ec7c5a357dee8bfa78b169d7c428d4756
+MUTATION CHECK: PASS
+=== 3/3 核对 MANIFEST ===
+ACCEPTANCE-EVIDENCE.md: OK
+README.md: OK
+conftest.py: OK
+evidence/mutation-20261127.log: OK
+evidence/pytest-20261127.log: OK
+requirements.txt: OK
+scripts/make_manifest.py: OK
+scripts/mutation_check.py: OK
+setup.sh: OK
+src/contract_extractor/__init__.py: OK
+tests/fixtures.json: OK
+tests/test_ac.py: OK
+tests/test_fixtures.py: OK
+SELFTEST: PASS
